@@ -14,12 +14,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: |
           cd mobile
           npm install
+
+      - name: Link Expo project
+        run: |
+          cd mobile
+          npx eas-cli init --account subashmurthys-team --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build APK
         run: |
@@ -27,3 +34,4 @@ jobs:
           npx eas-cli build --platform android --profile preview --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
