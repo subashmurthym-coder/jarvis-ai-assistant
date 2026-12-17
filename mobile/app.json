@@ -1,0 +1,26 @@
+
+{
+  "expo": {
+    "name": "JARVIS",
+    "slug": "jarvis-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.jarvisassistant.mobile",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow JARVIS to use your microphone.",
+          "speechRecognitionPermission": "Allow JARVIS to recognize your voice."
+        }
+      ]
+    ]
+  }
+}
