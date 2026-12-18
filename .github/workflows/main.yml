@@ -23,7 +23,7 @@ jobs:
 
       - name: Link Expo project
         working-directory: mobile
-        run: npx eas-cli init --account subashmurthym-team --non-interactive
+        run: npx eas-cli init --account subashmurthys-team --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
