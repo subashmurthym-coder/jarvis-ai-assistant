@@ -7,31 +7,53 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Install dependencies
-        run: |
-          cd mobile
-          npm install
+        working-directory: mobile
+        run: npm install
 
       - name: Link Expo project
-        run: |
-          cd mobile
-          npx eas-cli init --account subashmurthys-team --non-interactive
+        working-directory: mobile
+        run: npx eas-cli init --account subashmurthym-team --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build APK
-        run: |
-          cd mobile
-          npx eas-cli build --platform android --profile preview --non-interactive
+        working-directory: mobile
+        run: npx eas-cli build --platform android --profile preview --non-interactive --wait --json > ../eas-build.json
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
+      - name: Get build ID
+        id: build
+        run: |
+          node -e "
+          const fs = require('fs');
+          const data = JSON.parse(fs.readFileSync('eas-build.json', 'utf8'));
+          const items = Array.isArray(data) ? data : [data];
+          const build = items.find(x => x.id);
+          if (!build) throw new Error('Build ID not found');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'id=' + build.id + '\n');
+          "
+
+      - name: Download APK
+        working-directory: mobile
+        run: npx eas-cli build:download --build-id "${{ steps.build.outputs.id }}" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Upload APK to GitHub
+        uses: actions/upload-artifact@v6
+        with:
+          name: JARVIS-Android-APK
+          path: mobile/*.apk
+          if-no-files-found: error
