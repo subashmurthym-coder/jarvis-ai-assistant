@@ -48,23 +48,22 @@ jobs:
       - name: Download APK
         working-directory: mobile
         run: |
-          mkdir -p ../output
           npx eas-cli build:download --build-id "${{ steps.build.outputs.id }}" --non-interactive
-          APK=$(find . -type f -name "*.apk" -not -path "*/node_modules/*" | head -n 1)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Find APK file
+        run: |
+          mkdir -p output
+          APK=$(find /tmp/runner/eas-cli-nodejs/eas-build-run-cache -type f -name "*.apk" | head -n 1)
           if [ -z "$APK" ]; then
             echo "APK file not found"
             exit 1
           fi
-          cp "$APK" ../output/JARVIS.apk
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          cp "$APK" output/JARVIS.apk
+          ls -lh output/JARVIS.apk
 
-      - name: Verify APK
-        run: |
-          ls -lah output/
-          test -s output/JARVIS.apk
-
-      - name: Upload APK
+      - name: Upload APK to GitHub
         uses: actions/upload-artifact@v6
         with:
           name: JARVIS-Android-APK
