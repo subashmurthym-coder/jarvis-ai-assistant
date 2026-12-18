@@ -45,17 +45,16 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'id=' + build.id + '\n');
           "
 
-      - name: Download APK
-        run: |
-          mkdir -p output
-          cd mobile
-          npx eas-cli build:download --build-id "${{ steps.build.outputs.id }}" --path ../output/JARVIS.apk
+            - name: Download APK
+        working-directory: mobile
+        run:
+         mkdir -p ../output
+          npx eas-cli build:download --build-id "${{ steps.build.outputs.id }}" --output ../output/JARVIS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Verify APK
+          
+                - name: Verify APK
         run: |
-          echo "Checking downloaded APK..."
           ls -lah output/
           test -s output/JARVIS.apk
           file output/JARVIS.apk
